@@ -7,12 +7,14 @@ Write rules about HOW to work. Do not write features here: features go in specs.
 
 ## 1. About the project
 <!-- 2 or 3 lines: what is this app, and who uses it? -->
-Write here
+- A web app for a welfare ration desk in Karachi.
+- Volunteers register families, manage stock, and give monthly ration; a supervisor reviews borderline cases.
 
 ## 2. Tech and folders
 <!-- Which tools? Which folder holds what? -->
 - Next.js (App Router) with TypeScript. Tests with Vitest.
-- Write here: what goes in app/, lib/, tests/ and specs/
+- Business rules only in `lib/`. Pages, UI, and persistence (`localStorage`) only in `app/`.
+- Tests in `*.test.ts` / `__tests__/`.
 
 ## 3. Commands
 - Install: `npm install`
@@ -22,27 +24,40 @@ Write here
 
 ## 4. How we work
 <!-- The order AI must follow. Example: read the spec first, one task at a time, stop after each task. -->
-- Write here
+- Read `AGENTS.md`, `lib/ration-desk.ts`, and the feature’s spec, plan, and tasks first.
+- Do one task at a time, then stop and wait for review.
+- If a detail in `CLIENT-BRIEF.md` is missing or unclear, ask before guessing.
+
 
 ## 5. Code rules
 <!-- Example: keep business rules in lib/ only. Small functions. Simple names. -->
-- Write here
+- Keep all business rules in `lib/` only; `app/` must only call `lib/` and handle UI/storage.
+- Small functions with clear, simple names; return `Result` (`{ ok: true, ... }` or `{ ok: false, error }`) instead of throwing or printing.
+- Keep each `createRationDesk()` instance isolated—no shared/global mutable state.
+- No new libraries without asking.
 
 ## 6. Testing rules
 <!-- Example: every rule in the spec has a test. Never delete or skip a test to make it pass. -->
-- Write here
+- Every acceptance criterion has a test named with its ID (e.g., `R1`, `R2`).
+- Test both valid flows and invalid/no-op failures.
+- Never delete, skip, or weaken a test to make it pass.
 
 ## 7. Git rules
 <!-- Example: one branch per feature. Never push straight to main. Commit message style. -->
-- Write here
+- One branch per feature (e.g., `feature/families`); never commit or push straight to `main`.
+- Commit after every completed task using a short message (e.g., `feat: add family registration`).
 
 ## 8. Safety and data
 <!-- Example: made-up data only. Never show a full CNIC. Ask before installing a package or deleting a file. -->
-- Write here
+- Use only made-up names, CNICs, and phone numbers—never real people's details.
+- Never show a full CNIC on screen or in logs; always format with `maskCnic()`.
+- Ask before installing a package, deleting a file, or changing public contracts.
 
 ## 9. A task is done when
 <!-- Your checklist. Example: tests pass, build passes, tasks.md ticked. -->
-- Write here
+- `npm test` and `npm run build` pass with no errors.
+- `lib/ration-desk.ts` contract names/types are intact.
+- The task is ticked in `tasks.md` and committed on the feature branch.
 
 ## 10. Function names (do not change)
 The lead's tests use these. They are written in `lib/ration-desk.ts`.
