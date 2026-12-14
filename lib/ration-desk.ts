@@ -10,6 +10,15 @@
  */
 
 import {
+  findShortItems,
+  formatSlipNumber,
+  getMonthKey,
+  getPackageForMembers,
+  isValidDistributionDate,
+  restoreDistributions,
+  type DistributionRecord,
+} from "./distribution";
+import {
   getLowStockItemsList,
   restoreStockRecord,
   validateStockAddition,
@@ -76,6 +85,8 @@ type SavedDeskData = {
   families?: Family[];
   stock?: unknown;
   capacity?: unknown;
+  distributions?: unknown;
+  nextSlipNumber?: unknown;
 };
 
 const CNIC_PATTERN = /^\d{5}-\d{7}-\d$/;
@@ -128,6 +139,13 @@ export function createRationDesk(saved?: DeskData): RationDesk {
   const savedObj = saved && typeof saved === "object" ? (saved as SavedDeskData) : undefined;
   const stock: Record<Item, number> = restoreStockRecord(savedObj?.stock);
   const capacity: Record<Item, number> = restoreStockRecord(savedObj?.capacity);
+  const distributions: DistributionRecord[] = restoreDistributions(savedObj?.distributions);
+  let nextSlipNumber =
+    typeof savedObj?.nextSlipNumber === "number" &&
+    Number.isInteger(savedObj.nextSlipNumber) &&
+    savedObj.nextSlipNumber >= 1
+      ? savedObj.nextSlipNumber
+      : distributions.length + 1;
 
   for (const item of ITEMS) {
     if (stock[item] > capacity[item]) {
@@ -185,8 +203,58 @@ export function createRationDesk(saved?: DeskData): RationDesk {
       return getLowStockItemsList(stock, capacity);
     },
 
-    distribute(): Result<{ slip: string; package: Record<Item, number> }> {
-      throw new Error("Not built yet");
+    distribute(cnic: string, date: string): Result<{ slip: string; package: Record<Item, number> }> {
+      if (!isValidDistributionDate(date)) {
+        return { ok: false, error: "Date must be a valid YYYY-MM-DD date." };
+      }
+
+      const family = families.find((entry) => entry.cnic === cnic);
+      if (!family) {
+        return { ok: false, error: "Family with this CNIC is not registered." };
+      }
+
+      if (family.status === "review") {
+        return {
+          ok: false,
+          error: "Family is under supervisor review and cannot receive ration yet.",
+        };
+      }
+      if (family.status !== "eligible") {
+        return { ok: false, error: "Family is not eligible for ration." };
+      }
+
+      const month = getMonthKey(date);
+      if (distributions.some((entry) => entry.cnic === cnic && entry.month === month)) {
+        return { ok: false, error: "Family has already received ration this month." };
+      }
+
+      const pkg = getPackageForMembers(family.members);
+      const shortItems = findShortItems(stock, pkg.items);
+      if (shortItems.length > 0) {
+        return {
+          ok: false,
+          error: `Not enough stock for: ${shortItems.join(", ")}.`,
+        };
+      }
+
+      for (const item of ITEMS) {
+        stock[item] -= pkg.items[item];
+      }
+
+      const slip = formatSlipNumber(nextSlipNumber);
+      nextSlipNumber += 1;
+
+      distributions.push({
+        slip,
+        cnic: family.cnic,
+        date,
+        month,
+        area: family.area,
+        packageSize: pkg.size,
+        package: { ...pkg.items },
+      });
+
+      return { ok: true, slip, package: { ...pkg.items } };
     },
 
     getMonthlyReport(): MonthlyReport {
@@ -198,6 +266,11 @@ export function createRationDesk(saved?: DeskData): RationDesk {
         families: families.map((family) => ({ ...family })),
         stock: { ...stock },
         capacity: { ...capacity },
+        distributions: distributions.map((entry) => ({
+          ...entry,
+          package: { ...entry.package },
+        })),
+        nextSlipNumber,
       };
     },
   };

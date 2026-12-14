@@ -8,9 +8,9 @@
 write 2 to 3 line for this app
 
 ## Features
-- [ ] Feature 1: Families
-- [ ] Feature 2: Stock
-- [ ] Feature 3: Distribution day
+- [x] Feature 1: Families
+- [x] Feature 2: Stock
+- [x] Feature 3: Distribution day
 - [ ] Feature 4: Monthly report
 - [ ] Change 1
 - [ ] Change 2

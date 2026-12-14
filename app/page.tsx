@@ -10,6 +10,7 @@ import {
   type RationDesk,
   type Status,
 } from "@/lib/ration-desk";
+import type { DistributionRecord } from "@/lib/distribution";
 
 const STORAGE_KEY = "ration-desk-data";
 
@@ -19,9 +20,42 @@ const STATUS_LABELS: Record<Status, string> = {
   not_eligible: "Not Eligible",
 };
 
-function readFamilies(desk: RationDesk): Family[] {
-  const data = desk.getData() as { families?: Family[] } | undefined;
-  return Array.isArray(data?.families) ? data.families : [];
+function readDeskView(desk: RationDesk): {
+  families: Family[];
+  distributions: DistributionRecord[];
+} {
+  const data = desk.getData() as
+    | { families?: Family[]; distributions?: DistributionRecord[] }
+    | undefined;
+  return {
+    families: Array.isArray(data?.families) ? data.families : [],
+    distributions: Array.isArray(data?.distributions) ? data.distributions : [],
+  };
+}
+
+function getCurrentMonth(): string {
+  const now = new Date();
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+}
+
+function getRationProgress(
+  family: Family,
+  distributions: DistributionRecord[],
+  currentMonth: string
+): { label: string; className: string } {
+  const deliveredThisMonth = distributions.some(
+    (entry) => entry.cnic === family.cnic && entry.month === currentMonth
+  );
+  if (deliveredThisMonth) {
+    return { label: "Delivered", className: "badge-eligible" };
+  }
+  if (family.status === "review") {
+    return { label: "In Process", className: "badge-review" };
+  }
+  if (family.status === "eligible") {
+    return { label: "Pending", className: "badge-pending" };
+  }
+  return { label: "Not Eligible", className: "badge-not_eligible" };
 }
 
 function parseWholeOrDecimal(value: string): number {
@@ -32,6 +66,7 @@ function parseWholeOrDecimal(value: string): number {
 export default function Home() {
   const deskRef = useRef<RationDesk | null>(null);
   const [families, setFamilies] = useState<Family[]>([]);
+  const [distributions, setDistributions] = useState<DistributionRecord[]>([]);
   const [name, setName] = useState("");
   const [cnic, setCnic] = useState("");
   const [phone, setPhone] = useState("");
@@ -54,7 +89,9 @@ export default function Home() {
 
     const desk = createRationDesk(saved);
     deskRef.current = desk;
-    setFamilies(readFamilies(desk));
+    const view = readDeskView(desk);
+    setFamilies(view.families);
+    setDistributions(view.distributions);
   }, []);
 
   function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
@@ -85,7 +122,9 @@ export default function Home() {
       // Ignore storage quota errors in restricted environments.
     }
 
-    setFamilies(readFamilies(desk));
+    const view = readDeskView(desk);
+    setFamilies(view.families);
+    setDistributions(view.distributions);
     setSuccess(`Registered ${name.trim()} (${maskCnic(cnic)}) — ${STATUS_LABELS[result.status]}.`);
     setName("");
     setCnic("");
@@ -95,11 +134,14 @@ export default function Home() {
     setIncome("");
   }
 
+  const currentMonth = getCurrentMonth();
+
   return (
     <main>
       <h1>Family Registration</h1>
       <p className="subtitle">
-        Register each family once, calculate eligibility automatically, and keep CNICs masked.
+        Register each family once, calculate eligibility automatically, and track monthly ration
+        delivery.
       </p>
 
       <section className="card" aria-labelledby="register-heading">
@@ -204,25 +246,32 @@ export default function Home() {
                   <th>Area</th>
                   <th>Members</th>
                   <th>Income (Rs)</th>
-                  <th>Status</th>
+                  <th>Eligibility</th>
+                  <th>Ration</th>
                 </tr>
               </thead>
               <tbody>
-                {families.map((family) => (
-                  <tr key={family.cnic}>
-                    <td>{family.name}</td>
-                    <td>{maskCnic(family.cnic)}</td>
-                    <td>{family.phone}</td>
-                    <td>{family.area}</td>
-                    <td>{family.members}</td>
-                    <td>{family.income.toLocaleString()}</td>
-                    <td>
-                      <span className={`badge badge-${family.status}`}>
-                        {STATUS_LABELS[family.status]}
-                      </span>
-                    </td>
-                  </tr>
-                ))}
+                {families.map((family) => {
+                  const ration = getRationProgress(family, distributions, currentMonth);
+                  return (
+                    <tr key={family.cnic}>
+                      <td>{family.name}</td>
+                      <td>{maskCnic(family.cnic)}</td>
+                      <td>{family.phone}</td>
+                      <td>{family.area}</td>
+                      <td>{family.members}</td>
+                      <td>{family.income.toLocaleString()}</td>
+                      <td>
+                        <span className={`badge badge-${family.status}`}>
+                          {STATUS_LABELS[family.status]}
+                        </span>
+                      </td>
+                      <td>
+                        <span className={`badge ${ration.className}`}>{ration.label}</span>
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>
