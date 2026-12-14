@@ -2,10 +2,10 @@
 
 <!-- Fill this in at the end. Keep it short. -->
 
-**Live app:** (your Vercel link)
+**Live app:** https://ration-desk-nu.vercel.app/
 
 ## What it does
-Write 2 or 3 lines.
+write 2 to 3 line for this app
 
 ## Features
 - [ ] Feature 1: Families
@@ -30,4 +30,4 @@ npm test
 ```
 
 ## Made by
-Your name, roll no. SMIT BootCamp 8.0
+Ismail, 960497 . SMIT BootCamp 8.0
