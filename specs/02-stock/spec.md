@@ -1,7 +1,7 @@
 # Spec: Stock
 
 - Feature: 02 Stock
-- Status: Checked
+- Status: Done
 <!-- Draft = being written. Checked = you checked it against the brief. Done = merged. -->
 
 > A spec says WHAT and WHY. Do not write code, file names or libraries here.
@@ -59,3 +59,4 @@ Volunteers currently have no visibility into remaining ration inventory, so stoc
 
 ## 8. Change log
 - v1 (2026-12-14): first version checked against `CLIENT-BRIEF.md` and client answers
+- v2 (2026-12-14): clarified that Stock is accessed from its own navigation tab separate from Families

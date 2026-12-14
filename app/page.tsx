@@ -15,7 +15,7 @@ const STORAGE_KEY = "ration-desk-data";
 
 const STATUS_LABELS: Record<Status, string> = {
   eligible: "Eligible",
-  review: "Review (Supervisor)",
+  review: "Review",
   not_eligible: "Not Eligible",
 };
 
@@ -79,9 +79,8 @@ export default function Home() {
       return;
     }
 
-    const updated = desk.getData();
     try {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(desk.getData()));
     } catch {
       // Ignore storage quota errors in restricted environments.
     }
@@ -98,163 +97,137 @@ export default function Home() {
 
   return (
     <main>
-      <h1>Ration Desk — Family Registration</h1>
-      <p>Register a family once, check eligibility automatically, and keep CNICs masked.</p>
+      <h1>Family Registration</h1>
+      <p className="subtitle">
+        Register each family once, calculate eligibility automatically, and keep CNICs masked.
+      </p>
 
-      {error && (
-        <div
-          role="alert"
-          style={{
-            padding: "10px 12px",
-            marginBottom: "16px",
-            border: "1px solid #b91c1c",
-            backgroundColor: "#fef2f2",
-            color: "#991b1b",
-            borderRadius: "4px",
-          }}
-        >
-          {error}
-        </div>
-      )}
+      <section className="card" aria-labelledby="register-heading">
+        <h2 id="register-heading">Register a Family</h2>
 
-      {success && (
-        <div
-          role="status"
-          style={{
-            padding: "10px 12px",
-            marginBottom: "16px",
-            border: "1px solid #15803d",
-            backgroundColor: "#f0fdf4",
-            color: "#166534",
-            borderRadius: "4px",
-          }}
-        >
-          {success}
-        </div>
-      )}
+        {error && (
+          <div role="alert" className="banner banner-error">
+            {error}
+          </div>
+        )}
 
-      <form
-        onSubmit={handleSubmit}
-        noValidate
-        style={{
-          display: "grid",
-          gap: "12px",
-          maxWidth: "480px",
-          marginBottom: "32px",
-        }}
-      >
-        <label style={{ display: "grid", gap: "4px" }}>
-          <span>Head Name</span>
-          <input
-            type="text"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            placeholder="Tariq Mahmood"
-          />
-        </label>
+        {success && (
+          <div role="status" className="banner banner-success">
+            {success}
+          </div>
+        )}
 
-        <label style={{ display: "grid", gap: "4px" }}>
-          <span>CNIC</span>
-          <input
-            type="text"
-            value={cnic}
-            onChange={(e) => setCnic(e.target.value)}
-            placeholder="42101-1234567-1"
-          />
-        </label>
+        <form onSubmit={handleSubmit} noValidate>
+          <div className="form-grid">
+            <label className="field">
+              <span>Head Name</span>
+              <input
+                type="text"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                placeholder="Tariq Mahmood"
+              />
+            </label>
 
-        <label style={{ display: "grid", gap: "4px" }}>
-          <span>Phone</span>
-          <input
-            type="text"
-            value={phone}
-            onChange={(e) => setPhone(e.target.value)}
-            placeholder="03001234567"
-          />
-        </label>
+            <label className="field">
+              <span>CNIC</span>
+              <input
+                type="text"
+                value={cnic}
+                onChange={(e) => setCnic(e.target.value)}
+                placeholder="42101-1234567-1"
+              />
+            </label>
 
-        <label style={{ display: "grid", gap: "4px" }}>
-          <span>Area</span>
-          <select value={area} onChange={(e) => setArea(e.target.value)}>
-            {AREAS.map((option) => (
-              <option key={option} value={option}>
-                {option}
-              </option>
-            ))}
-          </select>
-        </label>
+            <label className="field">
+              <span>Phone</span>
+              <input
+                type="text"
+                value={phone}
+                onChange={(e) => setPhone(e.target.value)}
+                placeholder="03001234567"
+              />
+            </label>
 
-        <label style={{ display: "grid", gap: "4px" }}>
-          <span>Family Members (1–20)</span>
-          <input
-            type="number"
-            value={members}
-            onChange={(e) => setMembers(e.target.value)}
-            placeholder="4"
-          />
-        </label>
+            <label className="field">
+              <span>Area</span>
+              <select value={area} onChange={(e) => setArea(e.target.value)}>
+                {AREAS.map((option) => (
+                  <option key={option} value={option}>
+                    {option}
+                  </option>
+                ))}
+              </select>
+            </label>
 
-        <label style={{ display: "grid", gap: "4px" }}>
-          <span>Monthly Income (Rs)</span>
-          <input
-            type="number"
-            value={income}
-            onChange={(e) => setIncome(e.target.value)}
-            placeholder="10000"
-          />
-        </label>
+            <label className="field">
+              <span>Family Members (1–20)</span>
+              <input
+                type="number"
+                value={members}
+                onChange={(e) => setMembers(e.target.value)}
+                placeholder="4"
+              />
+            </label>
 
-        <button
-          type="submit"
-          style={{
-            padding: "8px 16px",
-            cursor: "pointer",
-            width: "fit-content",
-          }}
-        >
-          Register Family
-        </button>
-      </form>
+            <label className="field">
+              <span>Monthly Income (Rs)</span>
+              <input
+                type="number"
+                value={income}
+                onChange={(e) => setIncome(e.target.value)}
+                placeholder="10000"
+              />
+            </label>
+          </div>
 
-      <h2>Registered Families ({families.length})</h2>
-      {families.length === 0 ? (
-        <p>No families registered yet.</p>
-      ) : (
-        <table style={{ width: "100%", borderCollapse: "collapse", textAlign: "left" }}>
-          <thead>
-            <tr>
-              <th style={{ borderBottom: "1px solid #cbd5e1", padding: "8px" }}>Head Name</th>
-              <th style={{ borderBottom: "1px solid #cbd5e1", padding: "8px" }}>CNIC</th>
-              <th style={{ borderBottom: "1px solid #cbd5e1", padding: "8px" }}>Phone</th>
-              <th style={{ borderBottom: "1px solid #cbd5e1", padding: "8px" }}>Area</th>
-              <th style={{ borderBottom: "1px solid #cbd5e1", padding: "8px" }}>Members</th>
-              <th style={{ borderBottom: "1px solid #cbd5e1", padding: "8px" }}>Income (Rs)</th>
-              <th style={{ borderBottom: "1px solid #cbd5e1", padding: "8px" }}>Status</th>
-            </tr>
-          </thead>
-          <tbody>
-            {families.map((family) => (
-              <tr key={family.cnic}>
-                <td style={{ borderBottom: "1px solid #e2e8f0", padding: "8px" }}>{family.name}</td>
-                <td style={{ borderBottom: "1px solid #e2e8f0", padding: "8px" }}>
-                  {maskCnic(family.cnic)}
-                </td>
-                <td style={{ borderBottom: "1px solid #e2e8f0", padding: "8px" }}>{family.phone}</td>
-                <td style={{ borderBottom: "1px solid #e2e8f0", padding: "8px" }}>{family.area}</td>
-                <td style={{ borderBottom: "1px solid #e2e8f0", padding: "8px" }}>
-                  {family.members}
-                </td>
-                <td style={{ borderBottom: "1px solid #e2e8f0", padding: "8px" }}>
-                  {family.income.toLocaleString()}
-                </td>
-                <td style={{ borderBottom: "1px solid #e2e8f0", padding: "8px" }}>
-                  {STATUS_LABELS[family.status]}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      )}
+          <div className="form-actions">
+            <button type="submit" className="btn">
+              Register Family
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <section className="card" aria-labelledby="families-heading">
+        <h2 id="families-heading">Registered Families ({families.length})</h2>
+        {families.length === 0 ? (
+          <p className="empty-note">No families registered yet.</p>
+        ) : (
+          <div className="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Head Name</th>
+                  <th>CNIC</th>
+                  <th>Phone</th>
+                  <th>Area</th>
+                  <th>Members</th>
+                  <th>Income (Rs)</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                {families.map((family) => (
+                  <tr key={family.cnic}>
+                    <td>{family.name}</td>
+                    <td>{maskCnic(family.cnic)}</td>
+                    <td>{family.phone}</td>
+                    <td>{family.area}</td>
+                    <td>{family.members}</td>
+                    <td>{family.income.toLocaleString()}</td>
+                    <td>
+                      <span className={`badge badge-${family.status}`}>
+                        {STATUS_LABELS[family.status]}
+                      </span>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
     </main>
   );
 }

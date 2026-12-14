@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import { NavTabs } from "./nav-tabs";
 
 export const metadata: Metadata = {
   title: "Ration Desk",
@@ -9,7 +10,10 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
-      <body>{children}</body>
+      <body>
+        <NavTabs />
+        {children}
+      </body>
     </html>
   );
 }
