@@ -1,7 +1,7 @@
 # Spec: Monthly Report
 
 - Feature: 04 Report
-- Status: Draft
+- Status: Checked
 <!-- Draft = being written. Checked = you checked it against the brief. Done = merged. -->
 
 > A spec says WHAT and WHY. Do not write code, file names or libraries here.
@@ -48,7 +48,7 @@ At the end of each month, the welfare desk currently has no way to see how many 
 ## 7. Questions and client answers
 | Question | Client's answer |
 |---|---|
-| Does the proposed 4-section CSV layout (Summary, By Area, Stock Used, Eligible Not Served with Name & Masked CNIC) match what you want to open in Excel? | *(Pending client confirmation)* |
+| Does the proposed 4-section CSV layout (Summary, By Area, Stock Used, Eligible Not Served with Name & Masked CNIC) match what you want to open in Excel? | Yes — use the 4-section CSV layout with masked CNICs. |
 
 ## 8. Change log
 - v1 (2026-12-14): first draft from `CLIENT-BRIEF.md` (pending client confirmation on CSV layout)
