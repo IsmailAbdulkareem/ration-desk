@@ -5,14 +5,14 @@
 > A plan says HOW. Do not add new rules here. If a rule is missing, add it to the spec first.
 
 ## 1. Approach
-Keep all family validation, duplicate checking, eligibility calculation, and CNIC masking inside `lib/ration-desk.ts` with isolated per-desk state (`createRationDesk`). Write Vitest tests in `tests/01-families.test.ts` for every acceptance criterion first, then implement `maskCnic` and `registerFamily` / `getFamily` / `getData`. Finally, build `app/families/page.tsx` to call `lib/ration-desk.ts`, render masked CNICs, and persist desk data in `localStorage`.
+Keep all family validation, duplicate checking, eligibility calculation, and CNIC masking inside `lib/ration-desk.ts` with isolated per-desk state (`createRationDesk`). Write Vitest tests in `tests/01-families.test.ts` for every acceptance criterion first, then implement `maskCnic` and `registerFamily` / `getFamily` / `getData`. Finally, build `app/page.tsx` to call `lib/ration-desk.ts`, render masked CNICs, and persist desk data in `localStorage`.
 
 ## 2. Files
 | File | New or changed | What it does |
 |---|---|---|
 | lib/ration-desk.ts | changed | Implements `maskCnic`, `createRationDesk`, `registerFamily`, `getFamily`, `getData` |
 | tests/01-families.test.ts | new | Vitest tests covering every acceptance criterion `R1-a` through `R10-a` |
-| app/families/page.tsx | new | Family registration form, family list with masked CNICs, and `localStorage` persistence |
+| app/page.tsx | changed | Family registration form, family list with masked CNICs, and `localStorage` persistence |
 
 ## 3. Data
 ```json
@@ -41,7 +41,7 @@ Keep all family validation, duplicate checking, eligibility calculation, and CNI
 | `getData()` | None | `DeskData` snapshot | R10 |
 
 ## 5. Screens
-On `app/families/page.tsx`:
+On `app/page.tsx`:
 - A registration form with inputs for Head Name, CNIC, Phone, Area (dropdown of the 5 areas), Family Members, and Monthly Income, plus a Register button.
 - Inline error banner when `registerFamily` returns `{ ok: false, error }`.
 - A table/list of registered families showing Head Name, masked CNIC (`maskCnic(family.cnic)`), Phone, Area, Members, Income, and Eligibility status (`eligible`, `review`, `not_eligible`).
@@ -79,5 +79,5 @@ On `app/families/page.tsx`:
 
 ## 7. Risks
 - Rounding edge cases in `income / members` (e.g., `.5` rounding up vs down): cover both `8000.25` and `8000.5` in tests using `Math.round`.
-- Displaying raw CNICs accidentally in UI tables or error messages: always pass CNICs through `maskCnic()` in `app/families/page.tsx`.
+- Displaying raw CNICs accidentally in UI tables or error messages: always pass CNICs through `maskCnic()` in `app/page.tsx`.
 - Shared mutable state across `createRationDesk()` instances: keep all state inside each `createRationDesk()` closure.
