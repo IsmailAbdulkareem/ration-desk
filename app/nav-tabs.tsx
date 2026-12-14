@@ -7,6 +7,7 @@ const NAV_ITEMS = [
   { href: "/", label: "Families" },
   { href: "/stock", label: "Stock" },
   { href: "/distribute", label: "Distribute" },
+  { href: "/report", label: "Report" },
 ] as const;
 
 export function NavTabs() {
