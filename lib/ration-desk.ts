@@ -18,6 +18,7 @@ import {
   restoreDistributions,
   type DistributionRecord,
 } from "./distribution";
+import { buildMonthlyReport } from "./report";
 import {
   getLowStockItemsList,
   restoreStockRecord,
@@ -257,8 +258,8 @@ export function createRationDesk(saved?: DeskData): RationDesk {
       return { ok: true, slip, package: { ...pkg.items } };
     },
 
-    getMonthlyReport(): MonthlyReport {
-      throw new Error("Not built yet");
+    getMonthlyReport(month: string): MonthlyReport {
+      return buildMonthlyReport(month, families, distributions);
     },
 
     getData(): DeskData {
