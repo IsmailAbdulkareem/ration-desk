@@ -9,6 +9,12 @@
  * - Every function returns a result. It never shows anything on the screen.
  */
 
+import {
+  getLowStockItemsList,
+  restoreStockRecord,
+  validateStockAddition,
+} from "./stock";
+
 export const AREAS = ["Naya Nazimabad", "Orangi", "Korangi", "Lyari", "Malir"] as const;
 export const ITEMS = ["flour", "rice", "sugar", "oil", "daal"] as const;
 
@@ -68,6 +74,8 @@ export function maskCnic(cnic: string): string {
 
 type SavedDeskData = {
   families?: Family[];
+  stock?: unknown;
+  capacity?: unknown;
 };
 
 const CNIC_PATTERN = /^\d{5}-\d{7}-\d$/;
@@ -117,6 +125,15 @@ function restoreFamilies(saved?: DeskData): Family[] {
  */
 export function createRationDesk(saved?: DeskData): RationDesk {
   const families: Family[] = restoreFamilies(saved);
+  const savedObj = saved && typeof saved === "object" ? (saved as SavedDeskData) : undefined;
+  const stock: Record<Item, number> = restoreStockRecord(savedObj?.stock);
+  const capacity: Record<Item, number> = restoreStockRecord(savedObj?.capacity);
+
+  for (const item of ITEMS) {
+    if (stock[item] > capacity[item]) {
+      capacity[item] = stock[item];
+    }
+  }
 
   return {
     registerFamily(input: FamilyInput): Result<{ status: Status }> {
@@ -148,16 +165,24 @@ export function createRationDesk(saved?: DeskData): RationDesk {
       return found ? { ...found } : undefined;
     },
 
-    addStock(): Result {
-      throw new Error("Not built yet");
+    addStock(item: string, quantity: number): Result {
+      const error = validateStockAddition(item, quantity);
+      if (error) {
+        return { ok: false, error };
+      }
+
+      const validItem = item as Item;
+      stock[validItem] += quantity;
+      capacity[validItem] += quantity;
+      return { ok: true };
     },
 
     getStock(): Record<Item, number> {
-      throw new Error("Not built yet");
+      return { ...stock };
     },
 
     getLowStockItems(): Item[] {
-      throw new Error("Not built yet");
+      return getLowStockItemsList(stock, capacity);
     },
 
     distribute(): Result<{ slip: string; package: Record<Item, number> }> {
@@ -171,6 +196,8 @@ export function createRationDesk(saved?: DeskData): RationDesk {
     getData(): DeskData {
       return {
         families: families.map((family) => ({ ...family })),
+        stock: { ...stock },
+        capacity: { ...capacity },
       };
     },
   };
