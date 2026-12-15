@@ -1,17 +1,15 @@
 # Ration Desk
 
-<!-- Fill this in at the end. Keep it short. -->
-
 **Live app:** https://ration-desk-nu.vercel.app/
 
 ## What it does
-write 2 to 3 line for this app
+A web app for a Karachi welfare ration desk. Volunteers register families once with automatic eligibility checks and masked CNICs, track incoming ration stock with low-stock warnings, distribute one numbered ration package per family each month, and download monthly reports as CSV files.
 
 ## Features
 - [x] Feature 1: Families
 - [x] Feature 2: Stock
 - [x] Feature 3: Distribution day
-- [ ] Feature 4: Monthly report
+- [x] Feature 4: Monthly report
 - [ ] Change 1
 - [ ] Change 2
 - [ ] Optional level 2: database
