@@ -77,15 +77,6 @@ export function maskCnic(cnic: string): string {
   }
 
   return "*****-*******-*";
-  const match = /^(\d{5})-\d{7}-(\d)$/.exec(cnic.trim());
-  if (match) {
-    return `${match[1]}-*******-${match[2]}`;
-  }
-  const digitsOnly = cnic.replace(/\D/g, "");
-  if (digitsOnly.length === 13) {
-    return `${digitsOnly.slice(0, 5)}-*******-${digitsOnly.slice(12)}`;
-  }
-  return "*****-*******-*";
 }
 
 type SavedDeskData = {
